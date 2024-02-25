@@ -11,16 +11,16 @@ pipe_gap = 150  # horizontal gap
 pipe_space = 200  # vertical gap
 final_score = 0
 large_font = font.SysFont('Consolas', 100)
-small_font = font.SysFont('Consolas', 60)
+small_font = font.SysFont('Consolas', 25)
 clock = time.Clock()
 
 display.set_caption('Untold Goose')
 screen = display.set_mode((screen_width, screen_height))
 
 class Goose():
-    def __init__(self):
+    def __init__(self, y):
         self.x = 50
-        self.y = screen_height - 75
+        self.y = y - 75 - 5
         self.standing_image = transform.scale(image.load("images/goose.png"), (100, 75))
         self.standing_rect = Rect(self.x, self.y, 55, 50)  # collision box
         self.jumping_image = transform.scale(image.load("images/jumping_goose.png"), (75, 50))
@@ -75,8 +75,9 @@ class Ground():
 
 class GameScreen():
     def __init__(self):
-        self.player = Goose()
-        self.bottom_ground = Ground(20)
+        self.bottom_player = Goose(screen_height)
+        self.top_player = Goose(screen_height/2)
+        self.bottom_ground = Ground(25)
         self.top_ground = Ground((screen_height/2)+25)
     
     def handleInput(self):
@@ -88,10 +89,14 @@ class GameScreen():
             elif e.type == KEYDOWN:
                 if e.key == K_SPACE: # and self.player.dead == False:
                     #self.player.ready = True
-                    self.player.jump()
+                    self.bottom_player.jump()
+                if e.key == K_a:
+                    self.top_player.jump()
     
     def update(self):
-        self.player.update() # update player coordinates
+        # update player coordinates
+        self.bottom_player.update() 
+        self.top_player.update()
 
         # update ground scrolling
         self.bottom_ground.update() 
@@ -101,11 +106,24 @@ class GameScreen():
     def draw(self):
         screen.fill((237, 190, 221)) # pink background
 
+        player1_text = small_font.render("Player 1", True, (255,255,255))
+        screen.blit(player1_text, (50, 25))
+        player2_text = small_font.render("Player 2", True, (255,255,255))
+        screen.blit(player2_text, (50, screen_height/2 + 30))
+
+
         # draw ground
         self.bottom_ground.draw()
         self.top_ground.draw()
         
-        self.player.draw() # draw player
+        # draw players
+        self.bottom_player.draw() 
+        self.top_player.draw()
+
+        # draw split screen
+        draw.rect(screen, (0,0,0), Rect(0,0,screen_width, screen_height/2),5)
+        draw.rect(screen, (0,0,0), Rect(0,screen_height/2,screen_width, screen_height/2),5)
+
 
 current_screen = GameScreen()
 
