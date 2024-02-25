@@ -72,6 +72,8 @@ class GameScreen():
         
     def draw(self):
         screen.fill((237, 190, 221))
+        grass_path = transform.scale(image.load("images/grass.png"), (screen_width, 25))
+        screen.blit(grass_path, (0,screen_height-25))
         self.player.draw()
 
 current_screen = GameScreen()
