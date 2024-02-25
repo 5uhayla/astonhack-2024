@@ -6,6 +6,7 @@ init()
 game_over = False
 screen_height = 630
 screen_width = 550
+game_speed = 5
 pipe_gap = 150  # horizontal gap
 pipe_space = 200  # vertical gap
 final_score = 0
@@ -49,15 +50,37 @@ class Goose():
  
     def draw(self):
         if self.jumping:
-            screen.blit(self.jumping_image, self.jumping_rect)
+            screen.blit(self.jumping_image, self.jumping_rect) # draw jumping goose image
         else:
-            screen.blit(self.standing_image, self.standing_rect)
+            screen.blit(self.standing_image, self.standing_rect) # draw stationary goose image
+
+class Ground():
+    def __init__(self, y):
+        self.x = 0 # x-coordinate
+        self.y = y # y-coordinate
+    
+    def update(self):
+        # move ground
+        self.x -= game_speed
+        # wrap ground around for scrolling
+        if self.x <= -screen_width:
+            self.x = 0
+
+        
+    def draw(self):
+        grass_path = transform.scale(image.load("images/grass.png"), (screen_width, 25)) 
+        screen.blit(grass_path, (self.x,screen_height-self.y))
+        screen.blit(grass_path, (self.x+screen_width, screen_height-self.y))
+
 
 class GameScreen():
     def __init__(self):
         self.player = Goose()
+        self.bottom_ground = Ground(20)
+        self.top_ground = Ground((screen_height/2)+25)
     
     def handleInput(self):
+        # if the spacebar has been pressed, start jumping
         global game_over
         for e in event.get():
             if e.type == QUIT:
@@ -68,13 +91,21 @@ class GameScreen():
                     self.player.jump()
     
     def update(self):
-        self.player.update()
+        self.player.update() # update player coordinates
+
+        # update ground scrolling
+        self.bottom_ground.update() 
+        self.top_ground.update()
+
         
     def draw(self):
-        screen.fill((237, 190, 221))
-        grass_path = transform.scale(image.load("images/grass.png"), (screen_width, 25))
-        screen.blit(grass_path, (0,screen_height-25))
-        self.player.draw()
+        screen.fill((237, 190, 221)) # pink background
+
+        # draw ground
+        self.bottom_ground.draw()
+        self.top_ground.draw()
+        
+        self.player.draw() # draw player
 
 current_screen = GameScreen()
 
